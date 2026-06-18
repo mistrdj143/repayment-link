@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment</title>
+    <style>
+        body { font-family: sans-serif; background-color: #f4f4f4; padding: 20px; display: flex; justify-content: center; }
+        .box { width: 100%; max-width: 400px; background: #fff; padding: 15px; border: 1px solid #ccc; border-radius: 5px; }
+        .header { background: #007bff; color: #fff; padding: 12px; text-align: center; font-weight: bold; font-size: 20px; margin: -15px -15px 15px -15px; border-radius: 5px 5px 0 0; }
+        .row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .copy-btn { border: 1px solid #007bff; color: #007bff; background: none; padding: 5px 15px; cursor: pointer; border-radius: 3px; font-weight: bold; }
+        
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin: 20px 0; }
+        .icon-box { 
+            border: 1px solid #ddd; 
+            padding: 10px; 
+            height: 60px; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            border-radius: 5px; 
+        }
+        /* PhonePe specific fix: Zoom aur padding adjust ki hai */
+        .phonepe-fix { 
+            transform: scale(1.8); 
+            max-width: 80% !important; 
+        }
+        .icon-box img { max-width: 100%; max-height: 100%; object-fit: contain; }
+
+        .input-utr { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; }
+        .btn-submit { width: 100%; padding: 15px; background: #007bff; color: white; border: none; font-weight: bold; cursor: pointer; margin-top: 10px; }
+        .text-blue { color: #007bff; font-weight: bold; }
+        .text-red { color: red; font-weight: bold; }
+        .notice { font-size: 13px; color: #555; margin-top: 20px; line-height: 1.6; }
+        .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); padding: 10px 20px; color: white; border-radius: 5px; display: none; font-weight: bold; }
+        .bg-green { background: green; } .bg-red { background: red; }
+    </style>
+</head>
+<body>
+
+<div class="box">
+    <div class="header">Payment</div>
+    <div class="row"> <span>Order will be closed in:</span> <span id="timer" style="background:#007bff; color:white; padding:2px 10px; border-radius:3px;">08:55</span></div>
+    
+    <div class="row"> <span>Amount</span> <b>₹ <span id="amt">3500</span></b> <button class="copy-btn" onclick="copy('amt')">COPY</button> </div>
+    <div class="row"> <span>VPA/UPI ID</span> <b id="vpa">70863434****@nyes</b> <button class="copy-btn" onclick="copy('vpa')">COPY</button> </div>
+
+    <p class="text-blue">ⓘ How to transfer money ⎋</p>
+    <div class="grid">
+        <div class="icon-box"><img src="images/phonepe.png" class="phonepe-fix" alt="PhonePe"></div>
+        <div class="icon-box"><img src="images/paytm.png" alt="Paytm"></div>
+        <div class="icon-box"><img src="images/gpay.png" alt="GPay"></div>
+        <div class="icon-box"><img src="images/bhim.png" alt="BHIM"></div>
+    </div>
+
+    <p class="text-blue">↓ Fill the UTR numbers after you done payment</p>
+    <input type="text" id="utr" class="input-utr" placeholder="Input UTR number" maxlength="12">
+    <p class="text-red" style="font-size: 12px; margin-top: 5px;">input 12 digits</p>
+    
+    <button class="btn-submit" onclick="submit()">Submit UTR</button>
+
+    <div class="notice">
+        <p class="text-red">Notice:</p>
+        1. One UPI can only transfer money <span class="text-red">once</span>.<br>
+        2. Don't change the <span class="text-red">payment amount</span>. Otherwise, the order cannot be closed.
+    </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+    const p = new URLSearchParams(window.location.search);
+    if(p.get('amnt')) document.getElementById('amt').innerText = p.get('amnt');
+    if(p.get('vpa')) document.getElementById('vpa').innerText = p.get('vpa');
+
+    let t = 535;
+    setInterval(() => {
+        let m = Math.floor(t/60), s = t%60;
+        document.getElementById('timer').innerText = m + ":" + (s<10?'0':'') + s;
+        if(t>0) t--;
+    }, 1000);
+
+    function copy(id) {
+        navigator.clipboard.writeText(document.getElementById(id).innerText);
+        show("Copied!", "bg-green");
+    }
+
+    function submit() {
+        let val = document.getElementById('utr').value;
+        if(val.length === 12) show("UTR Successful!", "bg-green");
+        else show("Please input 12 digit UTR", "bg-red");
+    }
+
+    function show(msg, clr) {
+        let x = document.getElementById('toast');
+        x.innerText = msg; x.className = "toast " + clr; x.style.display = "block";
+        setTimeout(() => x.style.display = "none", 3000);
+    }
+</script>
+</body>
+</html>
